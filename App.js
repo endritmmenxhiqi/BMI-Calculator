@@ -18,18 +18,15 @@ const getBMIColor = (bmi) => {
   if (bmiValue < 30) return '#FFB74D';
   return '#EF5350';
 };
-
 export default function App() {
   const [isMetric, setIsMetric] = useState(true);
   const [height, setHeight] = useState('');
   const [weight, setWeight] = useState('');
   const [bmi, setBmi] = useState('');
   const [history, setHistory] = useState([]);
-
   useEffect(() => {
     loadHistory();
   }, []);
-
   const loadHistory = async () => {
     try {
       const stored = await AsyncStorage.getItem('bmiHistory');
@@ -40,7 +37,6 @@ export default function App() {
       console.log('Error loading history', error);
     }
   };
-
   const saveToHistory = async (newEntry) => {
     try {
       const updatedHistory = [newEntry, ...history].slice(0, 10);
@@ -50,18 +46,15 @@ export default function App() {
       console.log('Error saving history', error);
     }
   };
-
   const clearHistory = async () => {
     await AsyncStorage.removeItem('bmiHistory');
     setHistory([]);
   };
-
   const calculateBMI = () => {
     if (!height || !weight) {
       alert('Please enter both height and weight');
       return;
     }
-
     let bmiValue;
     if (isMetric) {
       const heightInM = height / 100;
@@ -72,13 +65,10 @@ export default function App() {
       const weightInKg = weight * 0.453592;
       bmiValue = weightInKg / (heightInMeters * heightInMeters);
     }
-
     const bmiFormatted = bmiValue.toFixed(1);
     setBmi(bmiFormatted);
-
     const category = getBMICategory(bmiFormatted);
     const date = new Date().toLocaleString();
-
     const entry = {
       id: Date.now().toString(),
       bmi: bmiFormatted,
@@ -86,15 +76,11 @@ export default function App() {
       unit: isMetric ? 'Metric' : 'Imperial',
       date,
     };
-
     saveToHistory(entry);
   };
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>BMI Calculator</Text>
-
-      {/* Unit Toggle Buttons */}
       <View style={styles.switchContainer}>
         <TouchableOpacity
           style={[styles.unitButton, isMetric && styles.unitButtonActive]}
@@ -104,7 +90,6 @@ export default function App() {
             Metric
           </Text>
         </TouchableOpacity>
-
         <TouchableOpacity
           style={[styles.unitButton, !isMetric && styles.unitButtonActive]}
           onPress={() => setIsMetric(false)}
@@ -114,8 +99,6 @@ export default function App() {
           </Text>
         </TouchableOpacity>
       </View>
-
-      {/* Inputs */}
       {isMetric ? (
         <>
           <View style={styles.inputContainer}>
@@ -130,7 +113,6 @@ export default function App() {
               placeholderTextColor="#BDBDBD"
             />
           </View>
-
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Weight (kg)</Text>
             <TextInput
@@ -158,7 +140,6 @@ export default function App() {
               placeholderTextColor="#BDBDBD"
             />
           </View>
-
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Weight (lb)</Text>
             <TextInput
@@ -173,11 +154,9 @@ export default function App() {
           </View>
         </>
       )}
-
       <TouchableOpacity style={styles.button} onPress={calculateBMI}>
         <Text style={{ fontWeight: 'bold', color: '#fff', fontSize: 16 }}>Calculate BMI</Text>
       </TouchableOpacity>
-
       {bmi ? (
         <View style={styles.resultContainer}>
           <Text style={styles.resultLabel}>Your BMI:</Text>
@@ -187,8 +166,6 @@ export default function App() {
           </View>
         </View>
       ) : null}
-
-      {/* History */}
       <View style={styles.historyContainer}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
           <Text style={styles.historyTitle}>History</Text>
@@ -198,7 +175,6 @@ export default function App() {
             </TouchableOpacity>
           )}
         </View>
-
         {history.length === 0 ? (
           <Text style={{ color: '#999', marginTop: 10 }}>No history yet</Text>
         ) : (
@@ -219,7 +195,6 @@ export default function App() {
           />
         )}
       </View>
-
       <StatusBar style="auto" />
     </View>
   );
